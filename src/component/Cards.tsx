@@ -3,7 +3,7 @@ import useCart from "../Store/productCart";
 import type { Product } from "../Store/productsApi";
 
 export default function Cards({products , onReset}: {products:Product[] , onReset:()=>void}) {
-    const {cart , setCart} = useCart()
+    const {setCart} = useCart()
   return (
     <div className="w-full flex justify-center">
         <div className= {`container font-Work ${(products.length == 0)? "flex justify-center" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"}`}>
