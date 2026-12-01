@@ -7,25 +7,26 @@ export type Cart = {
     setCart: (product: Product) => void
     remove:(id:number)=>void
     decrease:(id:number)=>void
+    totalPrice : ()=>number
 }
 
 const useCart = create<Cart>()(
     persist(
-        (set) => ({
+        (set , get) => ({
             cart: [],
             setCart: (product) =>set((state) => ({cart: [...state.cart, product]})),
             remove: (id) =>set((state) => ({cart: state.cart.filter((el)=>el.id != id) })),
             decrease: (id) => set((state) => {
                 const index = state.cart.findIndex((el)=> el.id == id)
                 if (index === -1) return state
-                return{
-                    cart: state.cart.filter((_,i)=> i !== index)
-                }
-        })
-        }),
-        { name: "quickstore-cart"}
-    )
-);
+                return{cart: state.cart.filter((_,i)=> i !== index)}}),
+            totalPrice: () => {
+                return get().cart.reduce((total, el) => total + el.price, 0);}
+            })
+            ,
+                { name: "quickstore-cart"}
+        )
+    );
 
 
 export default useCart;

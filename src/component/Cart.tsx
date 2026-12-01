@@ -4,10 +4,12 @@ import useCart, { type Cart } from "../Store/productCart";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { FaPlus } from "react-icons/fa6";
 import { FiMinus } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
 
 
 export default function Cart() {
-  const {cart  , setCart , remove , decrease} = useCart();
+  const {cart  , setCart , remove , decrease , totalPrice} = useCart();
+  const navigation = useNavigate();
 
   return (
     <div>
@@ -59,7 +61,6 @@ export default function Cart() {
                 cart.filter((el , index)=>cart.findIndex((item)=> item.id == el.id ) === index)
                   .map((el)=>{
                     const qty = cart.filter((item)=>el.id == item.id).length;
-
                   return(
                   <li key={el.id} className="flex gap-3.5 rounded-[10px] border border-[#E7E5E0] bg-white p-3">
                     <img src={el.thumbnail} className="h-16 w-16 shrink-0 rounded-md bg-[#F5F5F0] object-contain p-1"/>
@@ -91,11 +92,17 @@ export default function Cart() {
                 }
               </ul>
 }
+              
               <div className="border-t border-[#E7E5E0] bg-white p-5">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-sm font-medium text-[#57534E]">Subtotal</h2>
-                  <p className="tabular-nums text-lg font-bold text-[#1C1C1B]"></p>
+                  <p className="tabular-nums text-lg font-bold text-[#1C1C1B]">${(totalPrice()).toFixed(2)}</p>
                 </div>
+                          <button
+                          disabled = {cart.length === 0}
+                           className={`h-11 w-full rounded-lg text-sm font-semibold
+                          transition-colors ${(cart.length > 0)? "bg-[#0F766E] text-white  hover:bg-[#115E59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" : 
+                            "cursor-not-allowed bg-[#E7E5E0] text-[#78716C]"}`} onClick={()=>navigation("/checkout")} >Proceed to Checkout</button>
               </div>
             </div>
           </div>
