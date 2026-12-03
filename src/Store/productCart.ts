@@ -23,7 +23,7 @@ const useCart = create<Cart>()(
                 if (index === -1) return state
                 return{cart: state.cart.filter((_,i)=> i !== index)}}),
             totalPrice: () => {return get().cart.reduce((total, el) => total + el.price, 0);},
-                clearCart: () =>set((state) => ({cart: []})),
+                clearCart: () =>set(() => ({cart: []})),
                 qty: (id)=>{return get().cart.filter((el)=>(el.id === id)).length}
                 
         })
