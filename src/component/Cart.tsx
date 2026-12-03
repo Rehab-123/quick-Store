@@ -97,11 +97,20 @@ export default function Cart() {
                   <h2 className="text-sm font-medium text-[#57534E]">Subtotal</h2>
                   <p className="tabular-nums text-lg font-bold text-[#1C1C1B]">${(totalPrice()).toFixed(2)}</p>
                 </div>
-                          <button
-                          disabled = {cart.length === 0}
-                           className={`h-11 w-full rounded-lg text-sm font-semibold
-                          transition-colors ${(cart.length > 0)? "bg-[#0F766E] text-white  hover:bg-[#115E59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" : 
-                            "cursor-not-allowed bg-[#E7E5E0] text-[#78716C]"}`} onClick={()=>navigation("/checkout")} >Proceed to Checkout</button>
+                <label
+                  htmlFor="my-drawer-1"
+                  aria-label="close sidebar"
+                    onClick={() => {
+                      if (cart.length > 0) {navigation("/checkout")}
+                    }}
+                    className={`h-11 w-full rounded-lg text-sm font-semibold
+                      flex items-center justify-center transition-colors
+                      ${
+                        cart.length > 0
+                          ? "bg-[#0F766E] text-white hover:bg-[#115E59] cursor-pointer"
+                          : "cursor-not-allowed bg-[#E7E5E0] text-[#78716C]"
+                      }`}
+                  >Proceed to Checkout</label>
               </div>
             </div>
           </div>
