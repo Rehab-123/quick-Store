@@ -4,46 +4,114 @@ import useCart from "../Store/productCart";
 import { FiShoppingBag } from "react-icons/fi";
 import {Formik , Form, Field, ErrorMessage} from "formik"
 import * as Yup from "yup";
+import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
+import { FaRegCircleCheck } from "react-icons/fa6";
 
 export default function Checkout() {
+  const {cart , totalPrice , clearCart ,qty} = useCart()
+  type OrderValues = {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+};
+  const useOrders = useMutation({
+    mutationFn: async(values:OrderValues)=>{
+const orderData = {
+  customer: {
+    name: values.name,
+    email: values.email,
+    phone: values.phone,
+    address: values.address,
+  },
+  items: cart
+    .filter(
+      (el, index) =>
+        cart.findIndex((item) => item.id === el.id) === index
+    )
+    .map((el) => ({
+      productId: el.id,
+      title: el.title,
+      price: el.price,
+      quantity: cart.filter((item) => item.id === el.id).length,
+    })),
+  totalAmount: totalPrice(),
+};
+
+console.log(orderData);
+
+  const res = await axios.post(
+  "https://quickstore-api.eyadabdou862.workers.dev/orders",
+  orderData
+);
+  return res.data
+    },
+    onSuccess: ()=>{clearCart()}
+  })
   let userSchema = Yup.object({
     name: Yup.string().min(3 , "Full name must be at least 3 characters").required("Name is required"),
     email: Yup.string().email("Enter a valid email address").required("Email is required"),
-    phone: Yup.string().matches(/^\d+$/, "Enter a valid phone number (8-15 digits/symbols)").required("Phone is required"),
+    phone: Yup.string().min(8,"Enter a valid phone number (8-15 digits/symbols)").max(15,"Enter a valid phone number (8-15 digits/symbols)").matches(/^\+?[0-9]{8,15}$/, "Enter a valid phone number (8-15 digits/symbols)").required("Phone is required"),
     address: Yup.string().min(10,"Shipping address must be at least 10 characters").required("Shipping is required")
   })
-  const {cart , totalPrice} = useCart()
+
   const labelStyle = "mb-1.5 block text-sm font-medium text-[#1C1C1B]";
   const bottonStyle = "flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0F766E] text-sm font-semibold text-white transition-colors hover:bg-[#115E59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
   return (
     <div className="w-full flex justify-center">
-      <div className="container">
-        {
-          (cart.length === 0)? 
-            <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
-              <div className="rounded-[10px] border border-[#E7E5E0] bg-white p-8">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#F5F5F0] text-[#78716C]">
-                  <FiShoppingBag className="w-6 h-6"/>
-                </div>
-                <h1 className="text-xl font-bold text-[#1C1C1B]">Your cart is empty</h1>
-                <p className="mt-1.5 text-sm text-[#57534E]">Add at least one product before proceeding to checkout.</p>
-                <Link to="/" className="mt-6 inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#0F766E] px-5 text-sm font-semibold text-white 
-                transition-colors hover:bg-[#115E59]">
-                  <FaArrowLeft/>
-                <h2>Browse Products</h2>
-                </Link>
-              </div>
+      <div className="container"> 
+            {(useOrders.isSuccess)?
+            <div className="mx-auto max-w-xl px-4 py-12 sm:px-6"> 
+              <div className="rounded-[10px] border border-[#E7E5E0] bg-white p-8 text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E]">
+              <FaRegCircleCheck/>
+                    </div>
+                    <h1 className="text-2xl font-bold text-[#1C1C1B]">Order Confirmed</h1>
+                    <p className="mt-2 text-sm text-[#57534E]">{useOrders.data.message}</p>
+                    <div className="mt-6 rounded-lg border border-[#E7E5E0] bg-[#FAFAF8] p-4 text-left">
+                      <div className="flex items-center justify-between text-sm">
+                        <p className="text-[#57534E]">Order Reference</p>
+                        <p className="tabular-nums font-semibold text-[#1C1C1B]">{useOrders.data.orderId}</p>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-sm">
+                        <p className="text-[#57534E]">Status</p>
+                        <p className="rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-xs font-semibold capitalize text-[#0F766E]">{useOrders.data.status}</p>
+                      </div>
+                    </div>
+                    <Link to="/" className="mt-6 inline-flex h-10.5 items-center justify-center rounded-lg bg-[#0F766E] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#115E59]">
+                      Back to Products
+                    </Link>
+                  </div>
             </div>
-          : 
-          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
-              <Link to="/" className="flex items-center gap-1.5 text-sm font-medium text-[#57534E] transition-colors hover:text-[#1C1C1B]">
-                <FaArrowLeft/>
-                <h3>Back to Catalog</h3>
-              </Link>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1C1C1B] mb-6">Checkout</h1>
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                  :
+                  (
+                  (cart.length ===0) ?
+                  <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
+                    <div className="rounded-[10px] border border-[#E7E5E0] bg-white p-8">
+                      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#F5F5F0] text-[#78716C]">
+                        <FiShoppingBag className="w-6 h-6"/>
+                      </div>
+                      <h1 className="text-xl font-bold text-[#1C1C1B]">Your cart is empty</h1>
+                      <p className="mt-1.5 text-sm text-[#57534E]">Add at least one product before proceeding to checkout.</p>
+                      <Link to="/" className="mt-6 inline-flex h-10.5 items-center gap-2 rounded-lg bg-[#0F766E] px-5 text-sm font-semibold text-white 
+                      transition-colors hover:bg-[#115E59]">
+                        <FaArrowLeft/>
+                      <h2>Browse Products</h2>
+                      </Link>
+                    </div>
+                  </div>
+                  :
+                <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+                <Link to="/" className="flex items-center gap-1.5 text-sm font-medium text-[#57534E] transition-colors hover:text-[#1C1C1B]">
+                  <FaArrowLeft/>
+                  <h3>Back to Catalog</h3>
+                </Link>
+                <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1C1C1B] mb-6">Checkout</h1>
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-7">
-                  <Formik initialValues={{name:"" , email:"" , phone:"" , address:""}} onSubmit={()=>{}} validationSchema={userSchema}>
+                  <Formik initialValues={{name:"" , email:"" , phone:"" , address:""}} validationSchema={userSchema} 
+                  onSubmit={(values , {resetForm})=>{useOrders.mutate(values); resetForm()}}>
                     {({errors , touched }) => (
                     <Form className="space-y-5 rounded-[10px] border border-[#E7E5E0] bg-white p-6">
                       <h2 className="text-base font-semibold text-[#1C1C1B]">Customer Details</h2>
@@ -92,13 +160,12 @@ export default function Checkout() {
                     {
                 cart.filter((el , index)=>cart.findIndex((item)=> item.id == el.id ) === index)
                   .map((el)=>{
-                    const qty = cart.filter((item)=>el.id == item.id).length;
-                    const qtyPrice = qty * el.price;
+                    const qtyPrice = qty(el.id) * el.price;
                     return(
                         <li className="flex items-start justify-between gap-4 py-3">
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-[#1C1C1B]">{el.title}
-                              <span className="tabular-nums text-[#57534E]"> ×  {qty}</span>
+                              <span className="tabular-nums text-[#57534E]"> ×  {qty(el.id)}</span>
                             </p>
                             <p className="tabular-nums text-xs text-[#57534E]">${el.price} each</p>
                           </div>
@@ -115,8 +182,9 @@ export default function Checkout() {
                   </div>
                 </div>
               </div>
-          </div>
-        }
+                </div>
+                  )
+              }
       </div>
     </div>
   )

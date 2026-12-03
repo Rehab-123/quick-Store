@@ -8,6 +8,8 @@ export type Cart = {
     remove:(id:number)=>void
     decrease:(id:number)=>void
     totalPrice : ()=>number
+    clearCart:()=>void
+    qty: (id:number)=>number
 }
 
 const useCart = create<Cart>()(
@@ -20,9 +22,11 @@ const useCart = create<Cart>()(
                 const index = state.cart.findIndex((el)=> el.id == id)
                 if (index === -1) return state
                 return{cart: state.cart.filter((_,i)=> i !== index)}}),
-            totalPrice: () => {
-                return get().cart.reduce((total, el) => total + el.price, 0);}
-            })
+            totalPrice: () => {return get().cart.reduce((total, el) => total + el.price, 0);},
+                clearCart: () =>set((state) => ({cart: []})),
+                qty: (id)=>{return get().cart.filter((el)=>(el.id === id)).length}
+                
+        })
             ,
                 { name: "quickstore-cart"}
         )

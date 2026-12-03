@@ -45,7 +45,8 @@ export default function Body() {
                         value={search} onChange={((e)=>setSearch(e.target.value))} 
                         type="search"
                         placeholder="Search products..."
-                        className="h-10.5 w-[384px] rounded-lg border border-[#E7E5E0] bg-white pr-3.5 pl-10 text-sm text-[#1C1C1B] placeholder:text-[#78716C] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20 focus:outline-none"
+                        className="h-10.5 w-full rounded-lg border border-[#E7E5E0] bg-white pr-3.5 pl-10 text-sm text-[#1C1C1B] placeholder:text-[#78716C]
+                        focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20 focus:outline-none flex grow"
                     />
                 </div>
                     <select value={category} onChange={((e)=>setCategory(e.target.value))} 

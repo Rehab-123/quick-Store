@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 
 
 export default function Cart() {
-  const {cart  , setCart , remove , decrease , totalPrice} = useCart();
+  const {cart  , setCart , remove , decrease , totalPrice , qty} = useCart();
   const navigation = useNavigate();
 
   return (
@@ -37,7 +37,7 @@ export default function Cart() {
             ></label>
 
             <div className="bg-[#FAFAF8] min-h-full w-100 flex flex-col">
-              <div className="flex items-center justify-between border-b border-[#E7E5E0] bg-white px-5 py-4">
+              <div className="flex items-center justify-between border-b border-[#E7E5E0] bg-white px-5 py-4 sticky top-0 z-30">
                 <div className="flex items-center gap-2">
                   <FiShoppingBag className="text-[#0F766E]"/>
                   <h2 className="text-base font-semibold text-[#1C1C1B]">Your Cart</h2>
@@ -60,7 +60,6 @@ export default function Cart() {
                 {
                 cart.filter((el , index)=>cart.findIndex((item)=> item.id == el.id ) === index)
                   .map((el)=>{
-                    const qty = cart.filter((item)=>el.id == item.id).length;
                   return(
                   <li key={el.id} className="flex gap-3.5 rounded-[10px] border border-[#E7E5E0] bg-white p-3">
                     <img src={el.thumbnail} className="h-16 w-16 shrink-0 rounded-md bg-[#F5F5F0] object-contain p-1"/>
@@ -79,7 +78,7 @@ export default function Cart() {
                             >
                             <FiMinus className="h-3.5 w-3.5" onClick={()=>{decrease(el.id)}}/>
                           </button>
-                          <p className="min-w-8 text-center text-xs font-semibold text-[#1C1C1B]">{qty}</p>
+                          <p className="min-w-8 text-center text-xs font-semibold text-[#1C1C1B]">{qty(el.id)}</p>
                           <button className="flex h-7 w-7 items-center justify-center text-[#57534E] transition-colors hover:text-[#1C1C1B]"
                             onClick={()=>{setCart(el)}}>
                             <FaPlus className="h-3.5 w-3.5"/>
@@ -93,7 +92,7 @@ export default function Cart() {
               </ul>
 }
               
-              <div className="border-t border-[#E7E5E0] bg-white p-5">
+              <div className="border-t border-[#E7E5E0] bg-white p-5 sticky bottom-0 z-30">
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-sm font-medium text-[#57534E]">Subtotal</h2>
                   <p className="tabular-nums text-lg font-bold text-[#1C1C1B]">${(totalPrice()).toFixed(2)}</p>
