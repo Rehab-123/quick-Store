@@ -36,7 +36,7 @@ export default function Cart() {
               className="drawer-overlay"
             ></label>
 
-            <div className="bg-[#FAFAF8] min-h-full w-100 flex flex-col">
+            <div className="bg-[#FAFAF8] min-h-full w-full md:w-100  lg:w-100 flex flex-col">
               <div className="flex items-center justify-between border-b border-[#E7E5E0] bg-white px-5 py-4 sticky top-0 z-30">
                 <div className="flex items-center gap-2">
                   <FiShoppingBag className="text-[#0F766E]"/>
